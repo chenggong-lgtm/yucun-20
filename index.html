@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>余村二十年 · 一款关于选择与共富的桌游</title>
+<style>
+  :root{
+    --red:#9E1B23; --red-deep:#6E1118; --gold:#C9A45C; --gold-soft:#E4CFA3;
+    --paper:#F8F2E6; --paper-2:#F2E9D8; --ink:#251F1A; --muted:#7A6E60;
+    --eco:#2F6B45; --wealth:#A97B2F; --heart:#A61B29;
+    --serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","SimSun",serif;
+    --kai:"Kaiti SC","STKaiti","KaiTi","楷体",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--serif);color:var(--ink);background:var(--red-deep);-webkit-font-smoothing:antialiased}
+  button{font-family:var(--serif);cursor:pointer}
+  .screen{display:none;min-height:100vh}
+  .screen.show{display:block}
+
+  /* ---------- 首页 ---------- */
+  #s-start{
+    display:none;position:relative;min-height:100vh;overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 18%, rgba(255,255,255,.10), transparent 46%),
+      radial-gradient(circle at 50% 120%, rgba(0,0,0,.35), transparent 60%),
+      linear-gradient(160deg,#A61B29 0%,#8C1620 42%,#6E1118 100%);
+    color:var(--paper);
+  }
+  #s-start.show{display:flex;align-items:center;justify-content:center}
+  #s-start::before{
+    content:"";position:absolute;inset:18px;border:1px solid rgba(201,164,92,.55);
+    pointer-events:none;
+  }
+  #s-start::after{
+    content:"";position:absolute;inset:26px;border:1px solid rgba(201,164,92,.22);
+    pointer-events:none;
+  }
+  .start-inner{position:relative;z-index:2;text-align:center;padding:60px 24px;max-width:880px}
+  .brand{font-size:12px;letter-spacing:5px;color:rgba(248,242,230,.72);margin-bottom:34px}
+  .seal{
+    width:86px;height:86px;margin:0 auto 26px;border:3px solid var(--paper);
+    background:linear-gradient(160deg,#C0392B,#9E1B23);color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:var(--kai);font-size:29px;line-height:1.02;letter-spacing:0;
+    transform:rotate(-5deg);box-shadow:0 10px 30px rgba(0,0,0,.28);
+  }
+  h1.title{
+    font-family:var(--kai);font-weight:500;font-size:clamp(56px,8vw,92px);
+    letter-spacing:12px;color:#FBF6EA;text-shadow:0 6px 30px rgba(0,0,0,.35);
+  }
+  .title-line{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:22px auto}
+  .sub{font-family:var(--kai);font-size:20px;letter-spacing:4px;color:#EADFC6}
+  .lead{margin:28px auto 0;max-width:560px;font-size:14px;line-height:2.1;color:rgba(248,242,230,.78);letter-spacing:1px}
+  .choose{margin-top:52px}
+  .choose-label{font-size:13px;letter-spacing:6px;color:rgba(248,242,230,.65);margin-bottom:18px}
+  .counts{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  .counts button{
+    width:132px;padding:18px 10px 14px;background:rgba(255,255,255,.035);
+    border:1px solid rgba(201,164,92,.55);color:var(--paper);border-radius:3px;
+    transition:.25s;position:relative;
+  }
+  .counts button:hover{background:rgba(201,164,92,.16);border-color:var(--gold);transform:translateY(-3px)}
+  .counts b{display:block;font-family:var(--kai);font-size:38px;font-weight:500;line-height:1}
+  .counts span{font-size:12px;color:rgba(248,242,230,.7);letter-spacing:3px}
+  .counts em{display:block;margin-top:8px;font-style:normal;font-size:11px;color:rgba(201,164,92,.85);letter-spacing:2px}
+  .ghost{
+    margin-top:38px;background:none;border:1px solid rgba(248,242,230,.35);
+    color:rgba(248,242,230,.82);padding:9px 26px;border-radius:2px;font-size:13px;letter-spacing:4px;transition:.2s;
+  }
+  .ghost:hover{border-color:var(--gold);color:#fff}
+  .foot{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:11px;letter-spacing:3px;color:rgba(248,242,230,.42);z-index:2}
+
+  /* ---------- 游戏 ---------- */
+  #s-game{background:var(--paper);background-image:radial-gradient(rgba(37,31,26,.035) 1px,transparent 1px);background-size:4px 4px;height:100vh;overflow:hidden}
+  #s-game.show{display:flex;flex-direction:column}
+  .topbar{
+    height:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;background:linear-gradient(180deg,#8C1620,#7A1017);color:var(--paper);
+    border-bottom:2px solid var(--gold);box-shadow:0 2px 14px rgba(0,0,0,.18);z-index:5;
+  }
+  .logo{font-family:var(--kai);font-size:20px;letter-spacing:4px;color:#FBF6EA}
+  .logo small{font-size:10px;letter-spacing:2px;color:rgba(248,242,230,.55);margin-left:10px}
+  .year-label{font-family:var(--kai);font-size:16px;letter-spacing:3px;color:var(--gold-soft)}
+  .top-actions{display:flex;gap:8px}
+  .top-actions button{background:none;border:1px solid rgba(201,164,92,.5);color:rgba(248,242,230,.85);font-size:12px;padding:5px 12px;letter-spacing:2px;border-radius:2px}
+  .top-actions button:hover{background:rgba(201,164,92,.15)}
+
+  .tracks{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:14px 22px 6px}
+  .track{background:#FFFDF7;border:1px solid #E2D3B4;border-radius:8px;padding:10px 14px;box-shadow:0 2px 8px rgba(80,50,20,.05)}
+  .track-top{display:flex;justify-content:space-between;align-items:baseline}
+  .track-name{font-size:13px;letter-spacing:3px;color:var(--muted)}
+  .track-val{font-family:var(--kai);font-size:24px}
+  .track-val.eco{color:var(--eco)} .track-val.wealth{color:var(--wealth)} .track-val.heart{color:var(--heart)}
+  .bar{height:8px;background:#EDE2CB;border-radius:4px;overflow:hidden;margin-top:8px}
+  .fill{height:100%;width:50%;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .fill.eco{background:linear-gradient(90deg,#6FA97F,var(--eco))}
+  .fill.wealth{background:linear-gradient(90deg,#D8B872,var(--wealth))}
+  .fill.heart{background:linear-gradient(90deg,#C9575E,var(--heart))}
+
+  .board{flex:1;display:grid;grid-template-columns:258px 1fr 306px;gap:16px;padding:12px 22px 18px;min-height:0}
+  .players{display:flex;flex-direction:column;gap:10px;overflow:auto;padding-right:2px}
+  .p-card{background:#FFFDF7;border:1px solid #E2D3B4;border-left:4px solid var(--c,#999);border-radius:7px;padding:10px 12px;position:relative;transition:.25s}
+  .p-card.active{box-shadow:0 0 0 2px rgba(158,27,35,.18),0 6px 18px rgba(120,40,20,.12);transform:translateX(2px)}
+  .p-head{display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:var(--muted)}
+  .p-name{font-family:var(--kai);font-size:19px;margin-top:2px}
+  .p-care{font-size:11px;color:var(--muted);margin-top:2px}
+  .p-contrib{font-size:10px;color:#8B7D6B;margin-top:5px;letter-spacing:.5px}
+  .p-picked{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .chip{font-size:10px;background:#F1E6D0;border:1px solid #E0CFAC;color:#6B5B45;padding:1px 5px;border-radius:2px}
+  .ab{margin-top:7px;width:100%;background:#F7EFDD;border:1px solid #DCC9A2;color:#6B4E2A;font-size:10.5px;padding:4px 6px;border-radius:3px;letter-spacing:.5px;transition:.2s}
+  .ab:hover:not(:disabled){background:#EFE2C6}
+  .ab:disabled{opacity:.45;cursor:default}
+  .passive{font-size:10px;color:#8B7D6B;margin-top:6px}
+  .mini-tag{display:inline-block;font-size:9px;border:1px solid currentColor;padding:1px 4px;border-radius:2px;margin-left:4px;vertical-align:1px}
+
+  .market-wrap{display:flex;flex-direction:column;min-height:0}
+  .hint{
+    text-align:center;font-family:var(--kai);font-size:16px;letter-spacing:2px;color:#6B4E2A;
+    padding:6px 0 10px;
+  }
+  .hint b{color:var(--red);font-weight:600}
+  .market{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;align-content:start;padding:2px 4px 10px}
+  .card{
+    position:relative;background:linear-gradient(170deg,#FFFCF4,#F4EAD6);
+    border:1px solid #DCC9A2;border-radius:6px;padding:10px 10px 9px;
+    display:flex;flex-direction:column;aspect-ratio:5/7;align-self:start;cursor:pointer;
+    box-shadow:0 2px 6px rgba(90,60,30,.07);
+    transition:transform .22s,box-shadow .22s,border-color .22s;overflow:hidden;
+  }
+  .card::before{content:"";position:absolute;inset:4px;border:1px solid rgba(201,164,92,.28);border-radius:4px;pointer-events:none}
+  .card:hover{transform:translateY(-5px);box-shadow:0 12px 24px rgba(90,50,20,.16);border-color:var(--gold)}
+  .card.disabled{cursor:default;opacity:.9}
+  .card.disabled:hover{transform:none;box-shadow:0 2px 6px rgba(90,60,30,.07)}
+  .c-top{display:flex;justify-content:space-between;align-items:flex-start}
+  .glyph{
+    width:34px;height:34px;border-radius:50%;border:1px solid var(--red);color:var(--red);
+    display:flex;align-items:center;justify-content:center;font-family:var(--kai);font-size:17px;
+    background:rgba(158,27,35,.045);
+  }
+  .tag{font-size:9px;letter-spacing:1px;color:#A97B2F;border:1px solid rgba(169,123,47,.5);padding:1px 5px;border-radius:2px}
+  .card h4{font-family:var(--kai);font-size:15.5px;font-weight:600;letter-spacing:1px;margin:7px 0 5px;line-height:1.25}
+  .stats{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+  .st{display:flex;align-items:center;font-size:11px;color:#6B5F50}
+  .st i{width:5px;height:5px;border-radius:50%;margin-right:5px;display:inline-block}
+  .st.eco i{background:var(--eco)} .st.wealth i{background:var(--wealth)} .st.heart i{background:var(--heart)}
+  .st b{margin-left:auto;font-size:12px;font-weight:600}
+  .pos{color:#2F6B45} .neg{color:#A61B29} .zero{color:#B3A793}
+  .flavor{margin-top:auto;padding-top:6px;font-size:10.5px;line-height:1.5;color:#9A8B76;border-top:1px dashed #E3D3B4}
+
+  .resolve-bar{padding:8px 0 2px;text-align:center}
+  #btn-resolve{
+    background:linear-gradient(180deg,#A61B29,#8C1620);color:#FBF6EA;border:1px solid #C9A45C;
+    padding:9px 38px;font-size:14px;letter-spacing:4px;border-radius:3px;box-shadow:0 4px 12px rgba(120,20,20,.2);
+  }
+  #btn-resolve:disabled{background:#E7DCC6;color:#A99C86;border-color:#D8C8A8;box-shadow:none;cursor:default}
+
+  .side{display:flex;flex-direction:column;gap:12px;min-height:0}
+  .event-mini{background:linear-gradient(160deg,#FFF9EC,#F3E6CC);border:1px solid #DCC9A2;border-radius:8px;padding:14px 16px;position:relative;overflow:hidden}
+  .event-mini::after{content:"年";position:absolute;right:-8px;bottom:-26px;font-family:var(--kai);font-size:96px;color:rgba(158,27,35,.06)}
+  .e-year{font-family:var(--kai);font-size:12px;letter-spacing:4px;color:var(--red)}
+  .e-title{font-family:var(--kai);font-size:21px;margin:4px 0 6px}
+  .e-quote{font-family:var(--kai);font-size:13px;line-height:1.7;color:#6B5B45}
+  .e-fx{font-size:11px;color:#8B6B3A;margin-top:8px;letter-spacing:1px}
+  .log{flex:1;overflow:auto;background:#FFFDF7;border:1px solid #E2D3B4;border-radius:8px;padding:10px 12px;font-size:11px;line-height:1.8;color:#6B5F50}
+  .log div{padding:2px 0;border-bottom:1px dotted #EEE2C9}
+  .log div:last-child{border-bottom:none}
+  .log .hl{color:var(--red)}
+
+  /* ---------- 弹窗 ---------- */
+  .modal{position:fixed;inset:0;background:rgba(40,12,10,.58);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .modal.show{display:flex}
+  .modal-card{
+    width:min(660px,94vw);max-height:86vh;overflow:auto;background:linear-gradient(170deg,#FFFCF4,#F5EBD6);
+    border:1px solid var(--gold);border-radius:6px;padding:34px 38px 30px;position:relative;
+    box-shadow:0 30px 80px rgba(0,0,0,.35);
+  }
+  .modal-card::before{content:"";position:absolute;inset:8px;border:1px solid rgba(201,164,92,.35);border-radius:3px;pointer-events:none}
+  .modal-card h3{font-family:var(--kai);font-size:24px;letter-spacing:3px;margin-bottom:14px;color:var(--red-deep)}
+  .modal-card .m-year{font-family:var(--kai);font-size:14px;letter-spacing:6px;color:var(--gold);margin-bottom:4px}
+  .modal-card p{font-size:13.5px;line-height:2;color:#4A4036;margin:8px 0}
+  .modal-card .quote{font-family:var(--kai);font-size:17px;color:#6B4E2A;margin:16px 0}
+  .modal-card .fx{font-size:13px;color:#8B6B3A;letter-spacing:2px;margin-top:14px}
+  .modal-card .btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+  .primary{
+    background:linear-gradient(180deg,#A61B29,#8C1620);color:#FBF6EA;border:1px solid #C9A45C;
+    padding:9px 30px;font-size:13px;letter-spacing:3px;border-radius:3px;
+  }
+  .primary:hover{filter:brightness(1.06)}
+  .secondary{background:none;border:1px solid #CBB78F;color:#6B4E2A;padding:9px 22px;font-size:13px;letter-spacing:2px;border-radius:3px}
+
+  /* 规则 */
+  .rules h4{font-family:var(--kai);font-size:16px;color:var(--red-deep);margin:18px 0 6px;letter-spacing:2px}
+  .rules ul,.rules ol{margin:6px 0 6px 20px}
+  .rules li{font-size:13px;line-height:1.9;color:#4A4036;margin:3px 0}
+  .rules .note{font-size:11.5px;color:#8B7D6B;border-top:1px dashed #DCC9A2;padding-top:12px;margin-top:18px;line-height:1.8}
+
+  /* 结算 */
+  .res-list{list-style:none;margin:10px 0;padding:0}
+  .res-list li{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dotted #E6D8BC;color:#4A4036}
+  .res-list li b{font-weight:600;color:#6B4E2A}
+  .res-net{display:flex;gap:18px;justify-content:center;margin:16px 0;font-family:var(--kai);font-size:17px}
+  .res-net span.eco{color:var(--eco)} .res-net span.wealth{color:var(--wealth)} .res-net span.heart{color:var(--heart)}
+
+  /* ---------- 结算页 ---------- */
+  #s-end{background:radial-gradient(circle at 50% 10%,#A61B29,#6E1118 70%);color:var(--paper);display:none;min-height:100vh}
+  #s-end.show{display:flex;align-items:center;justify-content:center;padding:30px}
+  .end-box{width:min(760px,94vw);background:linear-gradient(170deg,#FFFCF4,#F4E9D4);color:var(--ink);border:1px solid var(--gold);border-radius:8px;padding:38px 44px;position:relative;box-shadow:0 30px 90px rgba(0,0,0,.4);text-align:center}
+  .end-box::before{content:"";position:absolute;inset:9px;border:1px solid rgba(201,164,92,.4);border-radius:4px;pointer-events:none}
+  .end-seal{width:74px;height:74px;margin:0 auto 16px;border:2px solid #fff;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--kai);font-size:30px;transform:rotate(-4deg);box-shadow:0 6px 18px rgba(120,20,20,.25)}
+  .end-title{font-family:var(--kai);font-size:32px;letter-spacing:4px;color:var(--red-deep)}
+  .end-sub{font-size:13px;color:#7A6E60;margin-top:8px;line-height:1.9}
+  .end-tracks{display:flex;gap:12px;justify-content:center;margin:22px 0}
+  .end-track{background:#FFFDF7;border:1px solid #E2D3B4;border-radius:6px;padding:10px 18px;min-width:112px}
+  .end-track .k{font-size:11px;letter-spacing:2px;color:#8B7D6B}
+  .end-track .v{font-family:var(--kai);font-size:26px}
+  .honors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 18px}
+  .honor{background:#F8EFDD;border:1px solid #E3D3B4;border-radius:5px;padding:10px 12px;text-align:left}
+  .honor .h-k{font-size:10px;letter-spacing:2px;color:#A97B2F}
+  .honor .h-v{font-family:var(--kai);font-size:16px;margin-top:3px}
+  .end-players{text-align:left;border-top:1px dashed #DCC9A2;padding-top:14px;margin-top:6px}
+  .end-p{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;color:#5B5044}
+  .end-p b{font-family:var(--kai);font-size:14px;color:var(--red-deep);font-weight:600}
+  .end-actions{display:flex;gap:12px;justify-content:center;margin-top:24px}
+
+  @media (max-width:1180px){
+    .board{grid-template-columns:220px 1fr 260px}
+    .market{grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}
+  }
+  @media (max-width:900px){
+    #s-game{height:auto;overflow:visible}
+    .board{display:flex;flex-direction:column}
+    .players{flex-direction:row;flex-wrap:wrap}
+    .p-card{flex:1 1 200px}
+    .side{order:3}
+    .market{max-height:none}
+    .tracks{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- 首页 -->
+<section id="s-start" class="screen show">
+  <div class="start-inner">
+    <div class="brand">浙江大学 · 大学生思想素质课 · 文化实践创作</div>
+    <div class="seal"><span>两</span><span>山</span></div>
+    <h1 class="title">余村二十年</h1>
+    <div class="title-line"></div>
+    <p class="sub">从矿坑灰到竹海绿 · 一款关于选择与共富的桌游</p>
+    <p class="lead">2005—2025，五个五年，二十次选择。<br>你们是村里的四个人，要一起决定：山留下多少，日子过成什么样。</p>
+
+    <div class="choose">
+      <div class="choose-label">选择本局人数</div>
+      <div class="counts">
+        <button data-n="2"><b>2</b><span>人</span><em>双人对坐</em></button>
+        <button data-n="3"><b>3</b><span>人</span><em>三人成村</em></button>
+        <button data-n="4"><b>4</b><span>人</span><em>四人议事</em></button>
+      </div>
+    </div>
+
+    <button class="ghost" id="btn-rules-start">阅读规则</button>
+  </div>
+  <div class="foot">程塨 · 2025 · 本作仅作课程学习使用</div>
+</section>
+
+<!-- 游戏 -->
+<section id="s-game" class="screen">
+  <header class="topbar">
+    <div class="logo">余村二十年 <small>YUCUN 2005—2025</small></div>
+    <div class="year-label" id="yearLabel">2005 · 第 1 个五年</div>
+    <div class="top-actions">
+      <button id="btn-rules-game">规则</button>
+      <button id="btn-home">重开</button>
+    </div>
+  </header>
+
+  <div class="tracks" id="tracks"></div>
+
+  <main class="board">
+    <aside class="players" id="players"></aside>
+    <section class="market-wrap">
+      <div class="hint" id="hint"></div>
+      <div class="market" id="market"></div>
+      <div class="resolve-bar"><button id="btn-resolve" disabled>结算这一年</button></div>
+    </section>
+    <aside class="side">
+      <div class="event-mini" id="eventMini"></div>
+      <div class="log" id="log"></div>
+    </aside>
+  </main>
+</section>
+
+<!-- 结算页 -->
+<section id="s-end" class="screen">
+  <div class="end-box">
+    <div class="end-seal" id="endSeal">成</div>
+    <div class="end-title" id="endTitle"></div>
+    <div class="end-sub" id="endSub"></div>
+    <div class="end-tracks" id="endTracks"></div>
+    <div class="honors" id="honors"></div>
+    <div class="end-players" id="endPlayers"></div>
+    <div class="end-actions">
+      <button class="primary" id="btn-again">再来一局</button>
+      <button class="secondary" id="btn-home2">回到首页</button>
+    </div>
+  </div>
+</section>
+
+<!-- 规则弹窗 -->
+<div class="modal" id="modal-rules">
+  <div class="modal-card rules">
+    <h3>《余村二十年》规则书</h3>
+    <p>2005 年 8 月 15 日，“绿水青山就是金山银山”在余村被提出。此后二十年，这个村子一直在回答一个问题：发展和保护，能不能同时要？</p>
+    <p>你们是村里的四个人。接下来五个五年，你们要一起做二十次选择。</p>
+
+    <h4>三条轨道</h4>
+    <ul>
+      <li><b>生态</b>：山、水、竹。归零，村庄失去根本。</li>
+      <li><b>共富</b>：村民的收入、分红、就业。</li>
+      <li><b>人心</b>：信任、参与、文化。</li>
+    </ul>
+
+    <h4>胜利与失败</h4>
+    <p>五轮结束后，三项都 <b>≥6</b>，全体共同胜利；任何一项中途归零，村庄立即失衡，全员失败。</p>
+
+    <h4>你的角色</h4>
+    <p>每人有一个身份和一份“牵挂”。终局时，你牵挂的那一项，你贡献最多，就是<b>最佳村民</b>。村支书另有考核：三项都 ≥7，获<b>最佳村干部</b>。</p>
+    <ul>
+      <li><b>村支书 老周</b>：每轮一次，共富 −1，人心 +1。</li>
+      <li><b>返乡青年 小林</b>：每轮提前看到下一年的事件。</li>
+      <li><b>老矿工 老陈</b>：每局一次，本轮生态损失减少 2。</li>
+      <li><b>民宿老板 阿芳</b>：每局一次，共富 +1，人心 −1。</li>
+    </ul>
+
+    <h4>一局怎么走</h4>
+    <ol>
+      <li>翻开年份卡，读一句村史，事件在这一年结算时生效。</li>
+      <li>从市场里轮流挑一张项目卡，每轮每人一张。</li>
+      <li>所有人选完，点击“结算这一年”：卡牌增减 + 事件一起生效。</li>
+      <li>进入下一个五年，直到 2025。</li>
+    </ol>
+
+    <h4>怎么读卡</h4>
+    <p>每张卡会改变三项数值，可能是加，也可能是减，0 表示不变。三项上限都是 10。</p>
+
+    <h4>一句提示</h4>
+    <p>生态是大家的，共富是个人的。别让山替所有人买单。</p>
+
+    <p class="note">变体：想轻松一点，可把胜利线从 6 降到 5；想更难，可提到 7。<br>设计说明：本作为《大学生思想素质课》文化实践创作成果。村史事件参考余村公开资料，卡牌数值为游戏平衡服务，不作为史实依据。</p>
+
+    <div class="btn-row"><button class="primary" id="btn-rules-close">知道了</button></div>
+  </div>
+</div>
+
+<!-- 年份事件弹窗 -->
+<div class="modal" id="modal-event">
+  <div class="modal-card">
+    <div class="m-year" id="ev-year"></div>
+    <h3 id="ev-title"></h3>
+    <p class="quote" id="ev-quote"></p>
+    <p id="ev-desc"></p>
+    <div class="fx" id="ev-fx"></div>
+    <div class="btn-row"><button class="primary" id="btn-event-go">开始这一年</button></div>
+  </div>
+</div>
+
+<!-- 结算弹窗 -->
+<div class="modal" id="modal-resolve">
+  <div class="modal-card">
+    <h3 id="res-title">这一年，村庄这样走过</h3>
+    <ul class="res-list" id="res-list"></ul>
+    <div class="res-net" id="res-net"></div>
+    <p id="res-note" style="text-align:center;color:#7A6E60;font-size:12px"></p>
+    <div class="btn-row"><button class="primary" id="btn-resolve-go">进入下一年</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const CARDS = [
+  {id:1, name:"矿坑遗址公园", glyph:"山", tag:"红色溯源", eco:2, wealth:-1, heart:3, flavor:"把伤疤变成课堂"},
+  {id:2, name:"竹林碳汇", glyph:"竹", tag:"绿色共富", eco:3, wealth:1, heart:-1, flavor:"卖空气，也卖耐心"},
+  {id:3, name:"老屋改民宿", glyph:"屋", tag:"绿色共富", eco:-1, wealth:3, heart:1, flavor:"客人来了，水电气也来了"},
+  {id:4, name:"连锁咖啡进村", glyph:"咖", tag:"共富", eco:-2, wealth:3, heart:-1, flavor:"流量有了，村味淡了"},
+  {id:5, name:"青年共创市集", glyph:"集", tag:"青年入乡", eco:0, wealth:1, heart:2, flavor:"摊位不大，主意很多"},
+  {id:6, name:"直播带货", glyph:"播", tag:"青年入乡", eco:0, wealth:2, heart:-1, flavor:"卖得快，也吵得凶"},
+  {id:7, name:"村晚", glyph:"戏", tag:"文化", eco:-1, wealth:0, heart:3, flavor:"一年就热闹这一晚"},
+  {id:8, name:"扩停车场", glyph:"车", tag:"共富", eco:-3, wealth:2, heart:0, flavor:"车停得下，山让了路"},
+  {id:9, name:"白茶品牌", glyph:"茶", tag:"绿色共富", eco:1, wealth:2, heart:0, flavor:"一片叶子托起一个村"},
+  {id:10, name:"修村史馆", glyph:"史", tag:"红色溯源", eco:-1, wealth:-1, heart:3, flavor:"花钱买记忆"},
+  {id:11, name:"研学基地", glyph:"学", tag:"青年入乡", eco:2, wealth:1, heart:1, flavor:"城里孩子来上一课"},
+  {id:12, name:"砍竹卖钱", glyph:"斧", tag:"共富", eco:-3, wealth:3, heart:0, flavor:"来钱快，山瘦得也快"},
+  {id:13, name:"垃圾分类", glyph:"分", tag:"绿色共富", eco:3, wealth:-1, heart:2, flavor:"小事做久了，就是风景"},
+  {id:14, name:"青年公寓", glyph:"宿", tag:"青年入乡", eco:1, wealth:1, heart:2, flavor:"把年轻人留下来"},
+  {id:15, name:"矿坑咖啡", glyph:"井", tag:"青年入乡", eco:-1, wealth:2, heart:1, flavor:"在伤疤上开一扇窗"},
+  {id:16, name:"数字乡村", glyph:"数", tag:"科技", eco:1, wealth:2, heart:-1, flavor:"数据跑得快，人情要跟上"},
+  {id:17, name:"生态步道", glyph:"径", tag:"绿色共富", eco:3, wealth:-1, heart:2, flavor:"让脚步慢下来"},
+  {id:18, name:"农家乐升级", glyph:"灶", tag:"共富", eco:-2, wealth:2, heart:1, flavor:"锅气还在，油烟也来了"},
+  {id:19, name:"村规民约", glyph:"约", tag:"治理", eco:0, wealth:-1, heart:2, flavor:"先定规矩，再谈发展"},
+  {id:20, name:"共富工坊", glyph:"坊", tag:"共富", eco:-1, wealth:2, heart:2, flavor:"在家门口挣一份钱"}
+];
+
+const ROLES = [
+  {id:"sec",   role:"村支书",   person:"老周", careKey:null,     careLabel:"三项都 ≥7", color:"#9E1B23", ability:"coord"},
+  {id:"youth", role:"返乡青年", person:"小林", careKey:"heart",  careLabel:"人心",      color:"#2F6B45", ability:"preview"},
+  {id:"miner", role:"老矿工",   person:"老陈", careKey:"eco",    careLabel:"生态",      color:"#6B5B4A", ability:"shield"},
+  {id:"host",  role:"民宿老板", person:"阿芳", careKey:"wealth", careLabel:"共富",      color:"#A97B2F", ability:"give"}
+];
+
+const EVENTS = [
+  {year:"2005", title:"两山提出", quote:"“绿水青山就是金山银山。”", effects:{eco:1, heart:1},
+   desc:"关停矿山的第二年，村庄开始重新认识自己的山。", fx:"生态 +1 · 人心 +1"},
+  {year:"2010", title:"复垦与种竹", quote:"“第一铲土翻过来，下面是湿的。”", effects:{eco:1},
+   desc:"荒山复绿，竹林一年年长回来。", fx:"生态 +1"},
+  {year:"2015", title:"美丽乡村", quote:"“老屋换了灯，客人从城里来。”", effects:{wealth:1},
+   desc:"第一批民宿开门，村庄有了新的收入。", fx:"共富 +1"},
+  {year:"2020", title:"疫情之后", quote:"“游客少了，日子还得过。”", effects:{wealth:-2},
+   desc:"线下冷清，直播和文创被推上台面。", fx:"共富 −2"},
+  {year:"2025", title:"青年入乡", quote:"“年轻人把工位，搬进了竹林。”", effects:{heart:1, wealth:1},
+   desc:"余村招募“全球合伙人”，新的选择开始了。", fx:"人心 +1 · 共富 +1"}
+];
+
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const fmt = v => v > 0 ? "+" + v : v < 0 ? "−" + Math.abs(v) : "0";
+const clampV = v => Math.max(0, Math.min(10, v));
+function shuffle(a){ const b = a.slice(); for(let i=b.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; }
+
+let S = null;
+
+/* ================= 开局 ================= */
+function startGame(n){
+  const pool = shuffle(ROLES).slice(0, n);
+  S = {
+    n, players: pool.map((r,i)=>({
+      ...r, idx:i, contrib:{eco:0,wealth:0,heart:0}, picks:[],
+      usedRound:false, usedGame:false, shield:false
+    })),
+    round:0, phase:"event", tracks:{eco:5,wealth:5,heart:5},
+    market:[], picks:[], turn:0, pickCount:0, log:[], failed:false
+  };
+  showScreen("game");
+  beginRound(true);
+}
+
+function beginRound(showModal){
+  const ev = EVENTS[S.round];
+  S.market = shuffle(CARDS).slice(0, 3 * S.n);
+  S.picks = []; S.pickCount = 0;
+  S.turn = S.round % S.n;
+  S.phase = "event";
+  S.players.forEach(p => { p.picks = []; p.usedRound = false; });
+  addLog(`—— ${ev.year} · ${ev.title} ——`);
+  render();
+  if(showModal) showEvent(ev);
+}
+
+/* ================= 选牌 ================= */
+function pickCard(id){
+  if(S.phase !== "pick") return;
+  const i = S.market.findIndex(c => c.id === id);
+  if(i < 0) return;
+  const card = S.market.splice(i,1)[0];
+  const p = S.players[S.turn];
+  p.picks.push(card);
+  S.picks.push({p:p.idx, card});
+  addLog(`${p.person} 打出「${card.name}」`);
+  S.pickCount++;
+  S.turn = (S.turn + 1) % S.n;
+  if(S.pickCount >= S.n) S.phase = "resolve";
+  render();
+}
+
+/* ================= 能力 ================= */
+function useAbility(idx){
+  if(!S || S.phase !== "pick") return;
+  const p = S.players[idx];
+  if(!p) return;
+  if(p.ability === "coord"){
+    if(p.usedRound || S.tracks.wealth < 1) return;
+    S.tracks.wealth -= 1;
+    S.tracks.heart = clampV(S.tracks.heart + 1);
+    p.usedRound = true;
+    addLog("老周协调：共富 −1，人心 +1");
+  } else if(p.ability === "shield"){
+    if(p.usedGame) return;
+    p.shield = true; p.usedGame = true;
+    addLog("老陈护山：本轮生态损失减少 2");
+  } else if(p.ability === "give"){
+    if(p.usedGame) return;
+    p.usedGame = true;
+    S.tracks.wealth = clampV(S.tracks.wealth + 1);
+    S.tracks.heart = clampV(S.tracks.heart - 1);
+    addLog("阿芳让利：共富 +1，人心 −1");
+  }
+  render();
+}
+
+/* ================= 结算 ================= */
+function applyResolve(){
+  const ev = EVENTS[S.round];
+  const net = {eco:0, wealth:0, heart:0};
+  Object.keys(net).forEach(k => { net[k] += (ev.effects[k] || 0); });
+  S.picks.forEach(({p, card}) => {
+    const pl = S.players[p];
+    ["eco","wealth","heart"].forEach(k => {
+      pl.contrib[k] += card[k];
+      net[k] += card[k];
+    });
+  });
+  const miner = S.players.find(p => p.ability === "shield" && p.shield);
+  if(miner && net.eco < 0){
+    net.eco = Math.min(0, net.eco + 2);
+    miner.shield = false;
+    addLog("老陈护山：生态损失减少 2");
+  }
+  let failed = false;
+  ["eco","wealth","heart"].forEach(k => {
+    let v = S.tracks[k] + net[k];
+    if(v <= 0){ v = 0; failed = true; }
+    if(v > 10) v = 10;
+    S.tracks[k] = v;
+  });
+  S.failed = S.failed || failed;
+  addLog(`结算：生态${fmt(net.eco)} 共富${fmt(net.wealth)} 人心${fmt(net.heart)}`);
+  S.phase = "resolved";
+  render();
+  return {net, failed};
+}
+
+function doResolve(){
+  if(!S || S.phase !== "resolve") return;
+  const r = applyResolve();
+  showResolve(r.net);
+}
+
+function nextRound(){
+  S.round++;
+  if(S.failed || S.round >= 5){ endGame(); }
+  else{ beginRound(true); }
+}
+
+/* ================= 结局 ================= */
+function endGame(){
+  const t = S.tracks;
+  const win = !S.failed && t.eco >= 6 && t.wealth >= 6 && t.heart >= 6;
+  const cadre = S.players.find(p => p.ability === "coord");
+  const cadreOK = !!cadre && t.eco >= 7 && t.wealth >= 7 && t.heart >= 7;
+
+  const contenders = S.players.filter(p => p.careKey);
+  let best = null;
+  contenders.forEach(p => {
+    if(!best) best = p;
+    else if(p.contrib[p.careKey] > best.contrib[best.careKey]) best = p;
+  });
+
+  $("#endSeal").textContent = win ? "成" : "失";
+  $("#endSeal").style.background = win ? "#9E1B23" : "#6B5B4A";
+  $("#endTitle").textContent = win ? "余村，稳住了。" : "余村，失衡了。";
+  $("#endSub").textContent = win
+    ? "五个五年，二十次选择。山还在，人也留下来了。"
+    : "某一项归零，或终局未达标。村庄不是输给某一次选择，是输给每一次‘再等等’。";
+
+  const labels = {eco:"生态", wealth:"共富", heart:"人心"};
+  $("#endTracks").innerHTML = ["eco","wealth","heart"].map(k =>
+    `<div class="end-track"><div class="k">${labels[k]}</div><div class="v" style="color:var(--${k})">${t[k]}</div></div>`
+  ).join("");
+
+  $("#honors").innerHTML = `
+    <div class="honor"><div class="h-k">最佳村民</div><div class="h-v">${best ? best.person + " · " + best.careLabel : "—"}</div></div>
+    <div class="honor"><div class="h-k">最佳村干部</div><div class="h-v">${cadreOK ? "老周 · 三项都 ≥7" : "未达成"}</div></div>
+  `;
+
+  $("#endPlayers").innerHTML = S.players.map(p => `
+    <div class="end-p">
+      <span><b>${p.person}</b>　${p.role}${p.careKey ? "　牵挂：" + p.careLabel : ""}</span>
+      <span>生态 ${p.contrib.eco} · 共富 ${p.contrib.wealth} · 人心 ${p.contrib.heart}</span>
+    </div>
+  `).join("");
+
+  showScreen("end");
+}
+
+/* ================= 渲染 ================= */
+function render(){
+  if(!S) return;
+  $("#yearLabel").textContent = `${EVENTS[S.round].year} · 第 ${S.round + 1} 个五年`;
+  renderTracks();
+  renderPlayers();
+  renderMarket();
+  renderSide();
+  renderHint();
+  $("#btn-resolve").disabled = S.phase !== "resolve";
+}
+
+function renderTracks(){
+  const labels = {eco:"生态", wealth:"共富", heart:"人心"};
+  $("#tracks").innerHTML = ["eco","wealth","heart"].map(k => `
+    <div class="track">
+      <div class="track-top">
+        <span class="track-name">${labels[k]}</span>
+        <span class="track-val ${k}">${S.tracks[k]}<span style="font-size:12px;color:#B3A793"> / 10</span></span>
+      </div>
+      <div class="bar"><div class="fill ${k}" style="width:${S.tracks[k] * 10}%"></div></div>
+    </div>
+  `).join("");
+}
+
+function renderPlayers(){
+  $("#players").innerHTML = S.players.map(p => {
+    const isTurn = S.phase === "pick" && S.turn === p.idx;
+    let ab = "";
+    if(p.ability === "coord"){
+      const dis = (S.phase !== "pick" || p.usedRound || S.tracks.wealth < 1) ? "disabled" : "";
+      ab = `<button class="ab" data-act="${p.idx}" ${dis}>协调 · 共富−1 人心+1（每轮一次）</button>`;
+    } else if(p.ability === "shield"){
+      const dis = (S.phase !== "pick" || p.usedGame) ? "disabled" : "";
+      ab = `<button class="ab" data-act="${p.idx}" ${dis}>${p.usedGame ? "护山已用" : "护山 · 本局一次"}</button>`;
+    } else if(p.ability === "give"){
+      const dis = (S.phase !== "pick" || p.usedGame) ? "disabled" : "";
+      ab = `<button class="ab" data-act="${p.idx}" ${dis}>${p.usedGame ? "让利已用" : "让利 · 共富+1 人心−1（每局一次）"}</button>`;
+    } else if(p.ability === "preview"){
+      const nx = EVENTS[S.round + 1];
+      ab = `<div class="passive">先见：${nx ? nx.year + " · " + nx.title : "已是最后一年"}</div>`;
+    }
+    return `
+      <div class="p-card ${isTurn ? "active" : ""}" style="--c:${p.color}">
+        <div class="p-head"><span>P${p.idx + 1}</span><span>${isTurn ? "正在选牌" : ""}</span></div>
+        <div class="p-name">${p.person}<span class="mini-tag" style="color:${p.color}">${p.role}</span></div>
+        <div class="p-care">牵挂：${p.careLabel}</div>
+        <div class="p-contrib">生态 ${p.contrib.eco} · 共富 ${p.contrib.wealth} · 人心 ${p.contrib.heart}</div>
+        <div class="p-picked">${p.picks.map(c => `<span class="chip">${c.name}</span>`).join("")}</div>
+        ${ab}
+      </div>
+    `;
+  }).join("");
+}
+
+function renderMarket(){
+  const selectable = S.phase === "pick";
+  $("#market").innerHTML = S.market.map(c => `
+    <article class="card ${selectable ? "" : "disabled"}" data-id="${c.id}">
+      <div class="c-top">
+        <span class="glyph">${c.glyph}</span>
+        <span class="tag">${c.tag}</span>
+      </div>
+      <h4>${c.name}</h4>
+      <div class="stats">
+        <div class="st eco"><i></i>生态<b class="${c.eco>0?'pos':c.eco<0?'neg':'zero'}">${fmt(c.eco)}</b></div>
+        <div class="st wealth"><i></i>共富<b class="${c.wealth>0?'pos':c.wealth<0?'neg':'zero'}">${fmt(c.wealth)}</b></div>
+        <div class="st heart"><i></i>人心<b class="${c.heart>0?'pos':c.heart<0?'neg':'zero'}">${fmt(c.heart)}</b></div>
+      </div>
+      <p class="flavor">${c.flavor}</p>
+    </article>
+  `).join("");
+}
+
+function renderSide(){
+  const ev = EVENTS[S.round];
+  $("#eventMini").innerHTML = `
+    <div class="e-year">${ev.year}</div>
+    <div class="e-title">${ev.title}</div>
+    <div class="e-quote">${ev.quote}</div>
+    <div class="e-fx">${ev.fx}</div>
+  `;
+  const items = S.log.slice(-14).reverse();
+  $("#log").innerHTML = items.map(t => `<div class="${t.indexOf("结算")===0||t.indexOf("——")===0?"hl":""}">${t}</div>`).join("");
+}
+
+function renderHint(){
+  if(S.phase === "pick"){
+    const p = S.players[S.turn];
+    $("#hint").innerHTML = `轮到 <b>${p.person}</b>（${p.role}）选一张牌`;
+  } else if(S.phase === "resolve"){
+    $("#hint").innerHTML = `所有人已选 · 点击下方 <b>结算这一年</b>`;
+  } else if(S.phase === "resolved"){
+    $("#hint").innerHTML = `这一年已结算`;
+  } else {
+    $("#hint").innerHTML = `请查看年份事件`;
+  }
+}
+
+function addLog(t){ S.log.push(t); }
+
+/* ================= 弹窗控制 ================= */
+function showEvent(ev){
+  $("#ev-year").textContent = ev.year;
+  $("#ev-title").textContent = ev.title;
+  $("#ev-quote").textContent = ev.quote;
+  $("#ev-desc").textContent = ev.desc;
+  $("#ev-fx").textContent = ev.fx;
+  $("#modal-event").classList.add("show");
+}
+function showResolve(net){
+  const labels = {eco:"生态", wealth:"共富", heart:"人心"};
+  $("#res-list").innerHTML = S.picks.map(({p, card}) => `
+    <li><span><b>${S.players[p].person}</b>　${card.name}</span><span>${fmt(card.eco)} / ${fmt(card.wealth)} / ${fmt(card.heart)}</span></li>
+  `).join("") + `<li><span><b>年份事件</b>　${EVENTS[S.round].title}</span><span>${fmt(EVENTS[S.round].effects.eco||0)} / ${fmt(EVENTS[S.round].effects.wealth||0)} / ${fmt(EVENTS[S.round].effects.heart||0)}</span></li>`;
+  $("#res-net").innerHTML = ["eco","wealth","heart"].map(k =>
+    `<span class="${k}">${labels[k]} ${fmt(net[k])}</span>`
+  ).join("");
+  const t = S.tracks;
+  $("#res-note").textContent = `当前：生态 ${t.eco} · 共富 ${t.wealth} · 人心 ${t.heart}` + (S.failed ? "　—— 有一项归零，村庄失衡。" : "");
+  $("#modal-resolve").classList.add("show");
+}
+function hideModals(){
+  document.querySelectorAll(".modal").forEach(m => m.classList.remove("show"));
+}
+function showScreen(name){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("show"));
+  $("#s-" + name).classList.add("show");
+}
+
+/* ================= 事件绑定 ================= */
+document.querySelectorAll(".counts button").forEach(b => {
+  b.addEventListener("click", () => startGame(+b.dataset.n));
+});
+$("#btn-rules-start").addEventListener("click", () => $("#modal-rules").classList.add("show"));
+$("#btn-rules-game").addEventListener("click", () => $("#modal-rules").classList.add("show"));
+function closeRules(){ $("#modal-rules").classList.remove("show"); }
+$("#btn-rules-close").addEventListener("click", closeRules);
+$("#btn-event-go").addEventListener("click", () => {
+  hideModals();
+  S.phase = "pick";
+  render();
+});
+$("#btn-resolve").addEventListener("click", doResolve);
+$("#btn-resolve-go").addEventListener("click", () => { hideModals(); nextRound(); });
+$("#market").addEventListener("click", e => {
+  const el = e.target.closest(".card");
+  if(el) pickCard(+el.dataset.id);
+});
+$("#players").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]");
+  if(b && !b.disabled) useAbility(+b.dataset.act);
+});
+$("#btn-home").addEventListener("click", () => { S = null; hideModals(); showScreen("start"); });
+$("#btn-home2").addEventListener("click", () => { S = null; hideModals(); showScreen("start"); });
+$("#btn-again").addEventListener("click", () => { S = null; hideModals(); showScreen("start"); });
+document.querySelectorAll(".modal").forEach(m => {
+  m.addEventListener("click", e => { if(e.target === m && m.id === "modal-rules") closeRules(); });
+});
+
+/* ================= URL 参数（测试用） ================= */
+const qp = new URLSearchParams(location.search);
+const qn = parseInt(qp.get("n"), 10);
+if(qp.get("rules") === "1"){
+  $("#modal-rules").classList.add("show");
+}
+if([2,3,4].includes(qn)){
+  startGame(qn);
+  if(qp.get("skip") === "1"){ hideModals(); S.phase = "pick"; render(); }
+  if(qp.get("demo") === "resolve"){
+    setTimeout(() => {
+      for(let i = 0; i < S.n && S.market.length; i++) pickCard(S.market[0].id);
+      doResolve();
+    }, 400);
+  }
+  if(qp.get("test") === "1") autoTest();
+}
+
+function autoTest(){
+  const tick = () => {
+    if(!S) return;
+    if(S.phase === "event"){
+      hideModals(); S.phase = "pick"; render();
+      setTimeout(tick, 15); return;
+    }
+    if(S.phase === "pick" && S.market.length){
+      pickCard(S.market[0].id);
+      setTimeout(tick, 15); return;
+    }
+    if(S.phase === "resolve"){
+      applyResolve();
+      S.round++;
+      if(S.failed || S.round >= 5){ endGame(); return; }
+      beginRound(false);
+      S.phase = "pick"; render();
+      setTimeout(tick, 15); return;
+    }
+  };
+  setTimeout(tick, 120);
+}
+</script>
+</body>
+</html>
